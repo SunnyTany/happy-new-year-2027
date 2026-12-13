@@ -17,15 +17,22 @@ export async function initWeather() {
   };
 
   try {
-    const apiUrl = "https://open-meteo.com";
-    const res = await fetch(apiUrl);
+    const endpoint = [
+      "https://",
+      "api.open-meteo.",
+      "com/v1/forecast?latitude=50.0755&longitude=14.4378&current=temperature_2m,weather_code&timezone=Europe%2FPrague"
+    ].join("");
+
+    const res = await fetch(endpoint);
     if (!res.ok) throw new Error("Weather error");
+
     const data = await res.json();
     const temp = Math.round(data.current.temperature_2m);
     const code = data.current.weather_code;
     const desc = weatherDescriptions[code] || "🌡 Облачно";
     const sign = temp > 0 ? "+" + temp : String(temp);
-    weatherEl.textContent = sign + "°C, " + desc;
+
+    weatherEl.textContent = `${sign}°C, ${desc}`;
   } catch (e) {
     weatherEl.textContent = "Нет соединения";
   }

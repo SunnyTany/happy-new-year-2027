@@ -48,6 +48,22 @@ canvas#snow {
   margin-bottom: 24px;
 }
 
+.snow-control {
+  flex-basis: 100%; /* Переносит ползунок снежинок на отдельную строку под погодой и часами */
+  justify-content: space-between;
+}
+
+.snow-control input[type="range"] {
+  flex: 1;
+  max-width: 240px;
+}
+
+.clock-box strong {
+  color: #ffd700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+
 .widget-box {
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -57,6 +73,12 @@ canvas#snow {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.clock-box strong {
+  color: #ffd700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
 }
 
 .snow-control input[type="range"] {
@@ -111,6 +133,7 @@ h1 {
 }
 
 .card {
+  min-width: 0; /* Не дает длинному тексту внутри распирать колонку */
   background: rgba(0, 0, 0, 0.32);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 18px;
@@ -181,6 +204,13 @@ input[type="text"]:focus {
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+.btn-secondary.is-shuffled {
+  border: 2px solid #ffd700;
+  background: rgba(255, 215, 0, 0.18);
+  color: #ffd700;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+}
+
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.2);
 }
@@ -189,6 +219,7 @@ input[type="text"]:focus {
   font-size: 0.85rem;
   color: #8ce99a;
   line-height: 1.4;
+  overflow-wrap: anywhere; /* Переносит длинные строки и ссылки */
 }
 
 .player-now {
@@ -217,9 +248,14 @@ audio.hidden {
 }
 
 .player-controls {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+
+.player-controls .btn-primary,
+.player-controls .upload-btn {
+  grid-column: span 3;
 }
 
 .playlist {
@@ -255,5 +291,125 @@ audio.hidden {
   }
   .timer {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* =========================================
+    АДАПТИВНОСТЬ ПОД ВСЕ УСТРОЙСТВА
+========================================= */
+
+/* 1. Планшеты и небольшие ноутбуки (до 900px) */
+@media (max-width: 900px) {
+  .container {
+    padding: 22px;
+    border-radius: 20px;
+  }
+
+  .content-grid {
+    gap: 16px;
+  }
+}
+
+/* 2. Планшеты в портретной ориентации и крупные смартфоны (до 768px) */
+@media (max-width: 768px) {
+  body {
+    align-items: flex-start;
+    padding: 16px 12px;
+    /* На мобильных устройствах fixed-фон иногда дергается при прокрутке */
+    background-attachment: scroll;
+  }
+
+  .top-widgets {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .widget-box {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr; /* Две колонки превращаются в одну */
+  }
+
+  .card {
+    padding: 18px;
+  }
+}
+
+/* 3. Обычные смартфоны (до 520px) */
+@media (max-width: 520px) {
+  .container {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .timer-section {
+    margin-bottom: 24px;
+  }
+
+  .timer {
+    grid-template-columns: repeat(2, 1fr); /* Таймер 2x2 вместо 4 в ряд */
+    gap: 10px;
+  }
+
+  .time-box {
+    padding: 14px 8px;
+    border-radius: 12px;
+  }
+
+  .player-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Удобные крупные кнопки управления */
+  }
+
+  .player-controls .btn-primary,
+  .player-controls .upload-btn {
+    grid-column: span 2; /* Кнопки «Играть» и «+ Свой трек» на всю ширину */
+  }
+
+  /* Размер шрифта 16px предотвращает автозум экрана на iPhone при вводе текста */
+  input[type="text"] {
+    font-size: 16px;
+    padding: 12px;
+  }
+}
+
+/* 4. Узкие экраны (iPhone SE, Galaxy Fold и т.д. — до 360px) */
+@media (max-width: 360px) {
+  body {
+    padding: 10px 8px;
+  }
+
+  .container {
+    padding: 12px;
+  }
+
+  .widget-box {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.88rem;
+  }
+
+  .snow-control input[type="range"] {
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+}
+
+/* 5. Альбомная ориентация на телефонах (невысокие экраны) */
+@media (max-height: 500px) and (orientation: landscape) {
+  body {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .timer {
+    grid-template-columns: repeat(4, 1fr);
   }
 }

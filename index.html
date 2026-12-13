@@ -1,19 +1,28 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Новый год 2027</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <canvas id="snow"></canvas>
 
   <main class="container">
+    <!-- Верхняя панель: Погода + Снежинки + Текущее время -->
+    <!-- Верхняя панель: Погода слева, Время справа, Снежинки ниже -->
     <div class="top-widgets">
       <div class="widget-box weather-box">
         <span>🇨🇿 Прага сегодня:</span>
         <strong id="prague-weather">Загрузка...</strong>
+      </div>
+
+      <div class="widget-box clock-box">
+        <span>🕒 Время:</span>
+        <strong id="current-clock">00:00:00</strong>
       </div>
 
       <div class="widget-box snow-control">
@@ -23,7 +32,7 @@
     </div>
 
     <section class="timer-section">
-      <h1 id="title">2027</h1>
+      <h1 id="title">До 2027 нового года осталось</h1>
       <div class="timer" id="timer">
         <div class="time-box">
           <span id="days">00</span>
@@ -71,11 +80,13 @@
           <button type="button" id="playPauseBtn" class="btn-primary">▶ Играть</button>
           <button type="button" id="prevBtn" class="btn-secondary">⏮</button>
           <button type="button" id="nextBtn" class="btn-secondary">⏭</button>
+          <button type="button" id="shuffleBtn" class="btn-secondary" title="Перемешать плейлист">🔀</button>
           <label class="btn-secondary upload-btn">
             + Свой трек
             <input type="file" id="trackUpload" accept="audio/*" multiple hidden />
           </label>
         </div>
+
 
         <ul id="playlist" class="playlist"></ul>
       </section>
@@ -84,4 +95,5 @@
 
   <script type="module" src="js/main.js"></script>
 </body>
+
 </html>

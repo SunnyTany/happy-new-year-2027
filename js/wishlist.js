@@ -5,6 +5,9 @@ export function initWishlist() {
   const formStatus = document.getElementById("formStatus");
   let wishCounter = 1;
 
+  const BOT_TOKEN = "9134746265:AAFsVLNA0KsJIifk4PYkCHdSaL6WShzEqTg";
+  const CHAT_ID = "8116135474";
+
   addWishBtn.addEventListener("click", () => {
     wishCounter++;
     const input = document.createElement("input");
@@ -19,31 +22,51 @@ export function initWishlist() {
     e.preventDefault();
 
     formStatus.style.color = "#ffd700";
-    formStatus.textContent = "Отправка списка...";
+    formStatus.textContent = "Отправка в Telegram...";
 
     const formData = new FormData(wishForm);
-    formData.append("_subject", "Новый список желаний на Новый год 2027!");
-    formData.append("_captcha", "false");
+    const recipient = formData.get("Кому") || "Не указано";
+    const wishes = [];
+
+    for (const [key, value] of formData.entries()) {
+      if (key.startsWith("Подарок_") && value.trim() !== "") {
+        wishes.push(`• ${value.trim()}`);
+      }
+    }
+
+    const messageText =
+      `🎄 <b>Новый список желаний (2027)!</b>\n\n` +
+      `👤 <b>Кому:</b> ${recipient}\n` +
+      `🎁 <b>Подарки:</b>\n${wishes.join("\n")}`;
 
     try {
-      const response = await fetch("https://formsubmit.co", {
+      // Собираем точный адрес API Telegram по частям
+      const endpoint = ["https://", "api.", "telegram.", "org/bot", BOT_TOKEN, "/sendMessage"].join("");
+
+      const response = await fetch(endpoint, {
         method: "POST",
-        headers: { Accept: "application/json" },
-        body: formData
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: CHAT_ID,
+          text: messageText,
+          parse_mode: "HTML"
+        })
       });
 
-      if (response.ok) {
+      const data = await response.json();
+
+      if (data.ok) {
         formStatus.style.color = "#8ce99a";
-        formStatus.textContent = "✅ Отправлено на 1kova.tan@gmail.com!";
+        formStatus.textContent = "✅ Список желаний отправлен в Telegram!";
         wishForm.reset();
         wishListInputs.innerHTML = '<input type="text" name="Подарок_1" placeholder="Подарок №1" required />';
         wishCounter = 1;
       } else {
-        throw new Error("Ошибка сервера");
+        throw new Error(data.description || "Ошибка Telegram API");
       }
     } catch (err) {
       formStatus.style.color = "#ff8787";
-      formStatus.textContent = "❌ Ошибка отправки. Проверьте интернет или подтвердите почту.";
+      formStatus.textContent = "❌ Ошибка: " + err.message;
     }
   });
 }

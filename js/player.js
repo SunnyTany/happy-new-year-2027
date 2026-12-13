@@ -7,87 +7,89 @@ export function initPlayer() {
   const nextBtn = document.getElementById("nextBtn");
   const trackUpload = document.getElementById("trackUpload");
 
-  // Стартовый плейлист: укажите здесь имена ваших файлов из папки music/
-  const tracks = [
-    {
-      title: "Новогодний трек 1",
-      type: "file",
-      url: "music/track1.mp3"
-    },
-    {
-      title: "Новогодний трек 2",
-      type: "file",
-      url: "music/track2.mp3"
-    },
-    {
-      title: "Jingle Bells (Встроенная мелодия)",
-      type: "synth",
-      notes: [
-        [329.63, 0.25], [329.63, 0.25], [329.63, 0.5],
-        [329.63, 0.25], [329.63, 0.25], [329.63, 0.5],
-        [329.63, 0.25], [392.00, 0.25], [261.63, 0.35], [293.66, 0.15], [329.63, 0.8],
-        [349.23, 0.25], [349.23, 0.25], [349.23, 0.35], [349.23, 0.15],
-        [349.23, 0.25], [329.63, 0.25], [329.63, 0.25], [329.63, 0.25],
-        [329.63, 0.25], [293.66, 0.25], [293.66, 0.25], [329.63, 0.25], [293.66, 0.5], [392.00, 0.5]
-      ]
-    }
-  ];
+  audioPlayer.preload = "metadata";
 
-  let currentIndex = 0;
-  let audioCtx = null;
-  let synthTimeout = null;
-  let isSynthPlaying = false;
+  // Удаляем дубликат кнопки, если он был в HTML, и создаем управляемую кнопку
+  const existingBtn = document.getElementById("shuffleBtn");
+  if (existingBtn) existingBtn.remove();
 
-  function stopSynth() {
-    isSynthPlaying = false;
-    clearTimeout(synthTimeout);
+  const shuffleBtn = document.createElement("button");
+  shuffleBtn.type = "button";
+  shuffleBtn.id = "shuffleBtn";
+  shuffleBtn.className = "btn-secondary";
+  if (nextBtn && nextBtn.parentElement) {
+    nextBtn.insertAdjacentElement("afterend", shuffleBtn);
   }
 
-  function playSynthMelody(notes, step = 0) {
-    if (!isSynthPlaying) return;
-    if (step >= notes.length) {
-      loadTrack(currentIndex + 1, true);
-      return;
+  const totalTracks = 80;
+  const originalTracks = Array.from({ length: totalTracks }, (_, index) => {
+    const num = index + 1;
+    return {
+      title: `Трек №${num}`,
+      url: `music/track${num}.mp3`,
+      tagsLoaded: false
+    };
+  });
+
+  let tracks = [...originalTracks];
+  let currentIndex = 0;
+  let isShuffled = false;
+
+  function updateShuffleButtonUI() {
+    if (isShuffled) {
+      shuffleBtn.textContent = "🔁";
+      shuffleBtn.title = "Вернуть по порядку";
+      shuffleBtn.classList.add("is-shuffled");
+    } else {
+      shuffleBtn.textContent = "🔀";
+      shuffleBtn.title = "Перемешать плейлист";
+      shuffleBtn.classList.remove("is-shuffled");
     }
+  }
 
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
+  async function readTrackMetadata(track) {
+    if (!track || track.tagsLoaded || !window.jsmediatags) return;
+    track.tagsLoaded = true;
 
-    const [freq, duration] = notes[step];
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    try {
+      const response = await fetch(track.url);
+      if (!response.ok) return;
 
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      const blob = await response.blob();
+      window.jsmediatags.read(blob, {
+        onSuccess: (tag) => {
+          const { title, artist } = tag.tags;
+          if (artist && title) {
+            track.title = `${artist} — ${title}`;
+          } else if (title) {
+            track.title = title;
+          }
 
-    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration * 0.95);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration * 0.95);
-
-    synthTimeout = setTimeout(() => {
-      playSynthMelody(notes, step + 1);
-    }, duration * 1000);
+          if (tracks[currentIndex] === track) {
+            currentTrackTitle.textContent = track.title;
+          }
+          renderPlaylist();
+        },
+        onError: () => {}
+      });
+    } catch (e) {}
   }
 
   function updatePlayButton(playing) {
-    playPauseBtn.textContent = playing ? "⏸ Пауза" : "▶ Играть";
+    if (playPauseBtn) {
+      playPauseBtn.textContent = playing ? "⏸ Пауза" : "▶ Играть";
+    }
   }
 
   function renderPlaylist() {
     playlistEl.innerHTML = "";
     tracks.forEach((track, index) => {
       const li = document.createElement("li");
-      li.textContent = (index + 1) + ". " + track.title;
-      if (index === currentIndex) li.classList.add("active");
+      li.textContent = `${index + 1}. ${track.title}`;
+      if (index === currentIndex) {
+        li.classList.add("active");
+        setTimeout(() => li.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
+      }
       li.addEventListener("click", () => loadTrack(index, true));
       playlistEl.appendChild(li);
     });
@@ -95,62 +97,69 @@ export function initPlayer() {
 
   function loadTrack(index, autoPlay = false) {
     if (tracks.length === 0) return;
-    stopSynth();
     audioPlayer.pause();
 
     currentIndex = (index + tracks.length) % tracks.length;
     const track = tracks[currentIndex];
     currentTrackTitle.textContent = track.title;
     renderPlaylist();
+    readTrackMetadata(track);
 
-    if (track.type === "file") {
-      audioPlayer.classList.remove("hidden");
-      audioPlayer.src = track.url;
-      if (autoPlay) {
-        audioPlayer.play()
-          .then(() => updatePlayButton(true))
-          .catch(() => {
-            currentTrackTitle.textContent = "⚠️ Файл не найден: " + track.url;
-            updatePlayButton(false);
-          });
-      } else {
-        updatePlayButton(false);
-      }
+    audioPlayer.classList.remove("hidden");
+    audioPlayer.src = track.url;
+
+    if (autoPlay) {
+      audioPlayer.play()
+        .then(() => {
+          currentTrackTitle.textContent = track.title;
+          updatePlayButton(true);
+        })
+        .catch(() => {
+          currentTrackTitle.textContent = `⚠️ Не найден файл: ${track.url}`;
+          updatePlayButton(false);
+        });
     } else {
-      audioPlayer.classList.add("hidden");
-      audioPlayer.removeAttribute("src");
-      if (autoPlay) {
-        isSynthPlaying = true;
-        updatePlayButton(true);
-        playSynthMelody(track.notes, 0);
-      } else {
-        updatePlayButton(false);
-      }
+      updatePlayButton(false);
     }
   }
 
-  playPauseBtn.addEventListener("click", () => {
-    const track = tracks[currentIndex];
-    if (track.type === "file") {
-      if (audioPlayer.paused) {
-        audioPlayer.play()
-          .then(() => updatePlayButton(true))
-          .catch(() => {
-            currentTrackTitle.textContent = "⚠️ Не удалось открыть: " + track.url;
-          });
-      } else {
-        audioPlayer.pause();
-        updatePlayButton(false);
+  // Переключение режимов без обрыва текущего трека
+  shuffleBtn.addEventListener("click", () => {
+    const currentTrack = tracks[currentIndex];
+
+    if (!isShuffled) {
+      isShuffled = true;
+      // Берем все треки кроме текущего и перемешиваем их
+      const restTracks = originalTracks.filter((t) => t !== currentTrack);
+      for (let i = restTracks.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [restTracks[i], restTracks[j]] = [restTracks[j], restTracks[i]];
       }
+      // Ставим текущий играющий трек первым, за ним — перемешанные
+      tracks = [currentTrack, ...restTracks];
+      currentIndex = 0;
     } else {
-      if (isSynthPlaying) {
-        stopSynth();
-        updatePlayButton(false);
-      } else {
-        isSynthPlaying = true;
-        updatePlayButton(true);
-        playSynthMelody(track.notes, 0);
-      }
+      isShuffled = false;
+      // Возвращаем исходный порядок
+      tracks = [...originalTracks];
+      const restoredIndex = tracks.indexOf(currentTrack);
+      currentIndex = restoredIndex !== -1 ? restoredIndex : 0;
+    }
+
+    updateShuffleButtonUI();
+    renderPlaylist();
+  });
+
+  playPauseBtn.addEventListener("click", () => {
+    if (audioPlayer.paused) {
+      audioPlayer.play()
+        .then(() => updatePlayButton(true))
+        .catch(() => {
+          currentTrackTitle.textContent = `⚠️ Не удалось открыть: ${tracks[currentIndex].url}`;
+        });
+    } else {
+      audioPlayer.pause();
+      updatePlayButton(false);
     }
   });
 
@@ -161,7 +170,6 @@ export function initPlayer() {
   prevBtn.addEventListener("click", () => loadTrack(currentIndex - 1, true));
   nextBtn.addEventListener("click", () => loadTrack(currentIndex + 1, true));
 
-  // Добавление пользовательских файлов с устройства в текущий сеанс
   trackUpload.addEventListener("change", (event) => {
     const files = Array.from(event.target.files);
     if (!files.length) return;
@@ -169,16 +177,20 @@ export function initPlayer() {
     const firstNewIndex = tracks.length;
     files.forEach((file) => {
       const objectUrl = URL.createObjectURL(file);
-      tracks.push({
+      const newTrack = {
         title: file.name.replace(/\.[^/.]+$/, ""),
-        type: "file",
-        url: objectUrl
-      });
+        url: objectUrl,
+        tagsLoaded: false
+      };
+      originalTracks.push(newTrack);
+      tracks.push(newTrack);
+      readTrackMetadata(newTrack);
     });
 
     loadTrack(firstNewIndex, true);
     trackUpload.value = "";
   });
 
+  updateShuffleButtonUI();
   loadTrack(0, false);
 }
