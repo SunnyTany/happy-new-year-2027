@@ -1,23 +1,14 @@
 export function initGarland() {
   if (document.getElementById("ny-garland")) return;
 
-  const svgNS = ["http://", "www.w3.", "org/2000/svg"].join("");
+  const svgNS = document.createElement("div").namespaceURI.replace("1999/xhtml", "2000/svg");
 
   const wrapper = document.createElement("div");
   wrapper.id = "ny-garland";
   wrapper.className = "garland-wrapper";
 
   const svg = document.createElementNS(svgNS, "svg");
-  svg.setAttribute("viewBox", "0 0 1440 85");
-  svg.setAttribute("preserveAspectRatio", "none");
   svg.classList.add("garland-svg");
-
-  const wire = document.createElementNS(svgNS, "path");
-  wire.setAttribute("d", "M0,8 Q180,46 360,14 T720,14 T1080,14 T1440,8");
-  wire.setAttribute("fill", "none");
-  wire.setAttribute("stroke", "rgba(10, 18, 30, 0.92)");
-  wire.setAttribute("stroke-width", "2.8");
-  svg.appendChild(wire);
 
   const shapes = [
     {
@@ -69,40 +60,74 @@ export function initGarland() {
   let modeIndex = 0;
   let step = 0;
   let timerId = null;
+  let bulbs = [];
 
-  const bulbsCount = 20;
-  const bulbs = [];
+  // Перестраиваем провод и фонарики под реальную ширину экрана без искажения пропорций
+  function buildGarland() {
+    svg.innerHTML = "";
+    bulbs = [];
 
-  for (let i = 0; i < bulbsCount; i++) {
-    const t = (i + 0.5) / bulbsCount;
-    const x = t * 1440;
-    const wave = Math.abs(Math.sin(t * Math.PI * 4));
-    const y = 11 + wave * 19;
+    const width = window.innerWidth;
+    const height = 85;
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-    const group = document.createElementNS(svgNS, "g");
-    group.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+    // Адаптивное число лампочек: на телефоне 9–11 шт., на широком мониторе до 22 шт.
+    const bulbsCount = Math.max(8, Math.min(22, Math.floor(width / 55)));
+    const wavesCount = Math.max(2, Math.round(width / 320));
+    const segmentWidth = width / wavesCount;
 
-    const cap = document.createElementNS(svgNS, "rect");
-    cap.setAttribute("x", "-3.5");
-    cap.setAttribute("y", "0");
-    cap.setAttribute("width", "7");
-    cap.setAttribute("height", "6");
-    cap.setAttribute("rx", "1.5");
-    cap.setAttribute("fill", "#1c2b3d");
+    // Строим плавный провисающий провод строго в реальных пикселях
+    let wireD = "M 0,8 ";
+    for (let w = 0; w < wavesCount; w++) {
+      const x1 = w * segmentWidth + segmentWidth * 0.5;
+      const y1 = 30;
+      const x2 = (w + 1) * segmentWidth;
+      const y2 = 10;
+      wireD += `Q ${x1.toFixed(1)},${y1} ${x2.toFixed(1)},${y2} `;
+    }
 
-    const bulb = document.createElementNS(svgNS, "path");
-    bulb.setAttribute("d", shapes[shapeIndex].d);
-    bulb.classList.add("garland-bulb");
+    const wire = document.createElementNS(svgNS, "path");
+    wire.setAttribute("d", wireD.trim());
+    wire.setAttribute("fill", "none");
+    wire.setAttribute("stroke", "rgba(10, 18, 30, 0.92)");
+    wire.setAttribute("stroke-width", "2.6");
+    svg.appendChild(wire);
 
-    group.appendChild(cap);
-    group.appendChild(bulb);
-    svg.appendChild(group);
-    bulbs.push(bulb);
+    for (let i = 0; i < bulbsCount; i++) {
+      const t = (i + 0.5) / bulbsCount;
+      const x = t * width;
+      const wave = Math.abs(Math.sin(t * Math.PI * wavesCount));
+      const y = 9 + wave * 11;
+
+      const group = document.createElementNS(svgNS, "g");
+      group.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+
+      const cap = document.createElementNS(svgNS, "rect");
+      cap.setAttribute("x", "-3.5");
+      cap.setAttribute("y", "0");
+      cap.setAttribute("width", "7");
+      cap.setAttribute("height", "6");
+      cap.setAttribute("rx", "1.5");
+      cap.setAttribute("fill", "#1c2b3d");
+
+      const bulb = document.createElementNS(svgNS, "path");
+      bulb.setAttribute("d", shapes[shapeIndex].d);
+      bulb.classList.add("garland-bulb");
+
+      group.appendChild(cap);
+      group.appendChild(bulb);
+      svg.appendChild(group);
+      bulbs.push(bulb);
+    }
+
+    applyPalette();
+    renderLights();
   }
 
   wrapper.appendChild(svg);
   document.body.appendChild(wrapper);
 
+  // Панель управления
   const controls = document.createElement("div");
   controls.className = "garland-controls";
 
@@ -148,7 +173,7 @@ export function initGarland() {
       if (currentMode === "alternate") {
         isLit = (index + step) % 2 === 0;
       } else if (currentMode === "wave") {
-        const activePos = step % bulbsCount;
+        const activePos = step % bulbs.length;
         const dist = Math.abs(index - activePos);
         isLit = dist <= 1;
       } else if (currentMode === "all") {
@@ -185,7 +210,9 @@ export function initGarland() {
     startMode();
   });
 
+  buildGarland();
   applyShape();
-  applyPalette();
   startMode();
+
+  window.addEventListener("resize", buildGarland);
 }
