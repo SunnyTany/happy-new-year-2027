@@ -5,6 +5,7 @@ export function initWishlist() {
   const formStatus = document.getElementById("formStatus");
   let wishCounter = 1;
 
+  // Укажите ваши актуальные данные от @BotFather и @userinfobot
   const BOT_TOKEN = "9134746265:AAFsVLNA0KsJIifk4PYkCHdSaL6WShzEqTg";
   const CHAT_ID = "8116135474";
 
@@ -40,7 +41,6 @@ export function initWishlist() {
       `🎁 <b>Подарки:</b>\n${wishes.join("\n")}`;
 
     try {
-      // Собираем точный адрес API Telegram по частям
       const endpoint = ["https://", "api.", "telegram.", "org/bot", BOT_TOKEN, "/sendMessage"].join("");
 
       const response = await fetch(endpoint, {

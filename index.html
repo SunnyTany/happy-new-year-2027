@@ -12,7 +12,6 @@
   <canvas id="snow"></canvas>
 
   <main class="container">
-    <!-- Верхняя панель: Погода + Снежинки + Текущее время -->
     <!-- Верхняя панель: Погода слева, Время справа, Снежинки ниже -->
     <div class="top-widgets">
       <div class="widget-box weather-box">
@@ -31,8 +30,9 @@
       </div>
     </div>
 
+    <!-- Табло обратного отсчета -->
     <section class="timer-section">
-      <h1 id="title">До 2027 нового года осталось</h1>
+      <h1 id="title">До 2027 года осталось</h1>
       <div class="timer" id="timer">
         <div class="time-box">
           <span id="days">00</span>
@@ -53,11 +53,13 @@
       </div>
     </section>
 
+    <!-- Сетка: Список желаний + Музыкальный плеер -->
     <div class="content-grid">
       <section class="card">
         <h2>🎁 Список желаний</h2>
+        <h4>напиши, какой ты хочешь подарок</h4>
         <form id="wishForm">
-          <input type="text" name="Кому" placeholder="Кому (Имя получателя / Деду Морозу)" required />
+          <input type="text" name="Кому" placeholder="Кому (Твое имя)" required />
 
           <div id="wishListInputs" class="wish-inputs">
             <input type="text" name="Подарок_1" placeholder="Подарок №1" required />
@@ -72,21 +74,19 @@
       <section class="card">
         <h2>🎵 Новогодний плейлист</h2>
         <div class="player-now">
-          <div id="currentTrackTitle">Jingle Bells (Мелодия)</div>
-          <audio id="audioPlayer" controls class="hidden"></audio>
+          <div id="currentTrackTitle">Трек №1</div>
+          <audio id="audioPlayer" controls></audio>
         </div>
 
         <div class="player-controls">
           <button type="button" id="playPauseBtn" class="btn-primary">▶ Играть</button>
           <button type="button" id="prevBtn" class="btn-secondary">⏮</button>
           <button type="button" id="nextBtn" class="btn-secondary">⏭</button>
-          <button type="button" id="shuffleBtn" class="btn-secondary" title="Перемешать плейлист">🔀</button>
           <label class="btn-secondary upload-btn">
             + Свой трек
             <input type="file" id="trackUpload" accept="audio/*" multiple hidden />
           </label>
         </div>
-
 
         <ul id="playlist" class="playlist"></ul>
       </section>

@@ -1,5 +1,7 @@
 export async function initWeather() {
   const weatherEl = document.getElementById("prague-weather");
+  if (!weatherEl) return;
+
   const weatherDescriptions = {
     0: "☀️ Ясно",
     1: "🌤 Преимущественно ясно",

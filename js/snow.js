@@ -1,5 +1,6 @@
 export function initSnow() {
   const canvas = document.getElementById("snow");
+  if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const snowRange = document.getElementById("snowRange");
   const snowCountLabel = document.getElementById("snowCount");
@@ -21,19 +22,21 @@ export function initSnow() {
     };
   }
 
-  let flakes = Array.from({ length: Number(snowRange.value) }, createFlake);
+  let flakes = Array.from({ length: Number(snowRange ? snowRange.value : 80) }, createFlake);
 
-  snowRange.addEventListener("input", () => {
-    const targetCount = Number(snowRange.value);
-    snowCountLabel.textContent = targetCount;
+  if (snowRange) {
+    snowRange.addEventListener("input", () => {
+      const targetCount = Number(snowRange.value);
+      if (snowCountLabel) snowCountLabel.textContent = targetCount;
 
-    if (targetCount > flakes.length) {
-      const diff = targetCount - flakes.length;
-      for (let i = 0; i < diff; i++) flakes.push(createFlake());
-    } else if (targetCount < flakes.length) {
-      flakes.length = targetCount;
-    }
-  });
+      if (targetCount > flakes.length) {
+        const diff = targetCount - flakes.length;
+        for (let i = 0; i < diff; i++) flakes.push(createFlake());
+      } else if (targetCount < flakes.length) {
+        flakes.length = targetCount;
+      }
+    });
+  }
 
   function drawSnow() {
     ctx.clearRect(0, 0, width, height);
