@@ -1,0 +1,59 @@
+.garland-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 85px;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.garland-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.garland-bulb {
+  transition: opacity 0.9s ease, filter 0.9s ease;
+}
+
+.garland-bulb.is-lit {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor);
+}
+
+.garland-bulb.is-dim {
+  opacity: 0.28;
+  filter: none;
+}
+
+.garland-controls {
+  position: fixed;
+  top: 52px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.garland-btn {
+  background: rgba(11, 25, 44, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(116, 192, 252, 0.35);
+  color: #e9ecef;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.garland-btn:hover {
+  background: rgba(116, 192, 252, 0.22);
+  border-color: #74c0fc;
+  transform: translateY(-1px);
+}

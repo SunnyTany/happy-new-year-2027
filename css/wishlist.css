@@ -1,0 +1,48 @@
+#wishForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wish-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.wish-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wish-row input[type="text"] {
+  flex: 1;
+}
+
+.btn-remove-wish {
+  background: rgba(255, 107, 107, 0.16);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  color: #ff8787;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.btn-remove-wish:hover {
+  background: rgba(255, 107, 107, 0.32);
+  color: #ffffff;
+}
+
+.status-text {
+  font-size: 0.85rem;
+  color: #63e6be;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
